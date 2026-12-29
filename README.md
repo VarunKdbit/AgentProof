@@ -103,4 +103,5 @@ Do not remove the PostgreSQL volume or delete the .env file.
 Gemini requires internet access and available API quota.
 
 Shortcut
+
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\presentation.ps1
