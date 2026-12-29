@@ -1,0 +1,17 @@
+name: Check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  local:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo "TOKEN=$(openssl rand -hex 32)" > .env
+          echo "DB_PASSWORD=$(openssl rand -hex 32)" >> .env
+          mkdir storage && chmod 777 storage
+          docker compose up --build --wait
+          docker compose exec -T app python scripts/check.py
+      - if: always()
+        run: docker compose down

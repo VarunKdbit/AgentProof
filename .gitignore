@@ -1,0 +1,34 @@
+.env
+.venv
+node_modules
+dist
+storage
+__pycache__
+.pytest_cache
+*.pyc
+.git
+.venv-gemini/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python environments
+.venv/
+.venv-gemini/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Generated files
+node_modules/
+dist/
+storage/
+*.bak
+*.log
+
+# IDE files
+.vscode/
+.idea/

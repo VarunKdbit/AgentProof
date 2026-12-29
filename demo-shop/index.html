@@ -1,0 +1,134 @@
+<!doctype html><meta charset="utf-8" /><title>Field Supply • Demo</title>
+<style>
+  body {
+    font: 17px system-ui;
+    margin: 5% 9%;
+    background: #eff4f1;
+    color: #153832;
+  }
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  b {
+    margin-right: auto;
+  }
+  article,
+  section {
+    border-radius: 16px;
+    background: white;
+    padding: 25px;
+    margin: 12px 0;
+  }
+  main {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  button,
+  input,
+  select {
+    font: inherit;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+  }
+  button {
+    background: #125648;
+    color: white;
+    cursor: pointer;
+  }
+  small {
+    color: #957039;
+  }
+</style>
+<nav>
+  <b>◈ FIELD SUPPLY • SIMULATION</b
+  ><button id="home" onclick="render('catalog')">Shop</button
+  ><button id="cart" onclick="render('cart')">Cart</button>
+</nav>
+<h1></h1>
+<div id="filters">
+  <input id="query" placeholder="Search products" /><select id="category">
+    <option value="">All categories</option></select
+  ><button id="search" onclick="render('catalog')">Search</button>
+</div>
+<main></main>
+<script>
+  const products = [
+    ["Air 14", "Laptop", 52990, "16 GB · 512 GB SSD"],
+    ["Air 14 Pro", "Laptop", 72990, "32 GB · 1 TB SSD"],
+    ["Air 14 Lite", "Laptop", 41990, "8 GB · 256 GB SSD"],
+    ["Orbit", "Phone", 22000, "128 GB"],
+    ["Wave", "Headphones", 3400, "Wireless"],
+    ["Studio", "Monitor", 12000, "24 inch"],
+    ["Type", "Keyboard", 2700, "Mechanical"],
+    ["Dock", "Accessories", 1800, "USB C"],
+  ].map(([name, category, price, spec], id) => ({
+    id,
+    name,
+    category,
+    price,
+    spec,
+  }));
+  const fault = location.search.slice(1),
+    basket = {},
+    main = document.querySelector("main");
+  let view,
+    total,
+    visible,
+    message = "";
+  for (const c of new Set(products.map((p) => p.category)))
+    category.add(new Option(c, c));
+  window.inspectState = () => ({ view, total, visible, basket, message });
+  function change(i, d) {
+    message = "";
+    if (d > 0 && ["stock", "cart_error"].includes(fault))
+      message = fault === "stock" ? "Sold out" : "Cart rejected";
+    else {
+      basket[i] = (basket[i] || 0) + d;
+      if (!basket[i]) delete basket[i];
+    }
+    render("cart");
+  }
+  function render(v, i) {
+    view = v;
+    filters.hidden = v !== "catalog";
+    visible = products.filter((p) =>
+      v === "catalog"
+        ? (!category.value || category.value === p.category) &&
+          [p.name, p.category]
+            .join(" ")
+            .toLowerCase()
+            .includes(query.value.toLowerCase())
+        : v === "detail"
+          ? p.id === i
+          : !!basket[p.id],
+    );
+    total = products.reduce((a, p) => a + p.price * (basket[p.id] || 0), 0);
+    document.querySelector("h1").textContent =
+      message ||
+      {
+        catalog: "Explore the collection",
+        detail: "Product details",
+        cart: "Shopping cart",
+        checkout: "Review order",
+        paid: "Order confirmed • simulated",
+      }[v];
+    main.innerHTML =
+      visible
+        .map(
+          (p) =>
+            `<article><small>${p.category} ${fault === "promo" && p.id === 1 ? "Only ₹39,000 after trade-in" : ""}</small><h2>${p.name}</h2>${p.spec}<h3>₹${p.price}</h3>${v === "catalog" ? `<button id="inspect${p.id}" onclick="render('detail',${p.id})">Details</button>` : ""} ${["catalog", "detail"].includes(v) ? `<button id="add${p.id}" onclick="change(${p.id},1)">Add to cart</button>` : `Quantity ${basket[p.id]} ` + (v === "cart" ? `<button onclick="change(${p.id},-1)">−</button> <button id="add${p.id}" onclick="change(${p.id},1)">+</button>` : "")}</article>`,
+        )
+        .join("") || "<article>No items</article>";
+    if (!filters.hidden) return;
+    if (["cart", "checkout"].includes(v) && total)
+      main.innerHTML += `<section>Total ₹${total} ${v === "cart" ? '<button id="checkout" onclick="render(\'checkout\')">Checkout</button>' : '<button id="pay" onclick="render(\'paid\')">Simulate payment</button>'}</section>`;
+  }
+  if (fault === "delay") setTimeout(() => render("catalog"), 3000);
+  else if (fault === "broken")
+    document.querySelector("h1").textContent = "Store unavailable";
+  else render("catalog");
+</script>

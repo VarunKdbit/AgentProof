@@ -1,0 +1,7 @@
+# Local trust boundary
+
+One randomly generated bearer token grants the whole workspace. Keep loopback port bindings. Swagger, health, readiness, static assets and the demo are public locally. Administrative API calls and files require the token. WebSockets authenticate with the first message. No cross-origin access is configured. Lock dashboard clears browser session storage. Rotate TOKEN in .env and recreate the app to invalidate sessions. DB_PASSWORD initializes a new database only.
+
+The shop has synthetic products and simulated payment. Decisions cannot specify URLs, scripts, CSS, shell commands or file paths. Chromium is headless and context-isolated. Agent callbacks use administrator-configured endpoints. Do not load arbitrary code, URLs or sensitive prompts. Images, database records, traces and exports can contain supplied data. They have no automatic retention or encryption. Maintain local access controls.
+
+This is a single-user development application. The worker shares the backend process and database permissions. Playwright launch defaults do not constitute a hostile-code sandbox. Limits are cooperative. The queue lacks global admission control. Before sharing, add authenticated users, tenant checks, HTTPS, per-user and network rate limits at the reverse proxy, audit retention, a durable job queue, isolated non-root workers with resource limits and enforced egress restrictions. Keep the Docker socket inaccessible.
